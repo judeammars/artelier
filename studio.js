@@ -106,16 +106,16 @@ function mountLetters(client,session,dialog){
  </style>
  <div class="wrap">
  <div class="mail-layout">
- <div><span class="mail-tag">✦ &nbsp; ANONYMOUS POST &nbsp; / &nbsp; ARTELIER</span>
+ <div><span class="mail-tag">✦ &nbsp; OPEN POST &nbsp; / &nbsp; ARTELIER</span>
  <h2 id="mailTitle">Letters to<br><em>the Atelier</em></h2>
  <p>Tell an artist what stayed with you, or leave a note for the whole atelier.</p>
- <small>NO SIGNATURE · 5 LETTERS PER HOUR</small></div>
+ <small>SIGNED OR ANONYMOUS · 5 LETTERS PER HOUR</small></div>
  <form>
  <div class="mail-row"><label for="mailTo" class="mail-tag">TO</label><select id="mailTo"><option value="">ARTELIER</option></select>
  <svg width="58" height="64" style="border:1px dashed;transform:rotate(7deg)" aria-hidden="true" viewBox="0 0 180 180"><use href="#icon-sun"/></svg></div>
- <textarea rows="4" required maxlength="500" aria-label="Your anonymous letter" placeholder="Dear Atelier, …"></textarea>
- <div class="mail-row"><small id="chars">0 / 500</small><button class="pill pill--sun" disabled>Send anonymously ↗</button></div>
- <p style="font-size:13px">Approved letters appear publicly on the wall. Leave out personal details.</p>
+ <fieldset style="margin-top:16px"><legend class="mail-tag">FROM</legend><label><input type="radio" name="signature" value="anonymous" checked> Anonymous</label> &nbsp; <label><input type="radio" name="signature" value="named"> Use my name</label><input id="mailName" aria-label="Your name" placeholder="Your name or alias" maxlength="60" hidden disabled style="width:100%;padding:8px;border-bottom:1px solid;margin-top:8px;background:transparent"></fieldset><textarea rows="4" required maxlength="500" aria-label="Your letter" placeholder="Dear Atelier, …"></textarea>
+ <div class="mail-row"><small id="chars">0 / 500</small><button class="pill pill--sun" disabled>Send letter ↗</button></div>
+ <p style="font-size:13px">Letters appear publicly immediately. Be respectful and leave out private details.</p>
  <div role="status" id="receipt"></div></form></div>
  <div style="margin-top:52px;border-top:var(--line);padding-top:24px" class="mail-row">
  <h3>Letter Wall</h3><div class="mail-row" id="mailActions"></div></div>
@@ -128,10 +128,11 @@ function mountLetters(client,session,dialog){
    b.type='button'; b.className='pill '+(dark?'pill--dark':'pill--sun');
    b.textContent=title; b.onclick=fn; parent.append(b);return b;
  };
+ const nameInput=$('#mailName'); const syncName=()=>{const named=form.elements.signature.value==='named';nameInput.hidden=!named;nameInput.disabled=!named;nameInput.required=named;if(!named)nameInput.value='';};form.querySelectorAll('[name=signature]').forEach(el=>el.onchange=syncName);
  body.oninput=()=>{$('#chars').textContent=body.value.length+' / 500';body.setCustomValidity('')};
  let mode='approved',page=0,version=0,open=false,busy=false;
  const box=()=>client.from('artelier_postbox'), letters=()=>client.from('artelier_letters');
- const studio=button(session,'Review letters ↗',()=>{dialog.close();show('pending');root.scrollIntoView()});
+ const studio=button(session,'Manage letters ↗',()=>{dialog.close();show('approved');root.scrollIntoView()});
  session.querySelector(".studio-tools").prepend(studio);
  async function show(next=mode,n=0){
    const seq=++version,staff=!session.hidden;
@@ -141,41 +142,31 @@ function mountLetters(client,session,dialog){
    status.textContent='Loading letters…';
    const [settings,result,pending]=await Promise.all([
      box().select('accepting').single(),
-     letters().select('id,recipient,body,created_at',{count:'exact'}).eq('status',mode).order('created_at',{ascending:false}).order('id').range(n*6,n*6+5),
+     letters().select('id,recipient,body,created_at,sender_name',{count:'exact'}).eq('status',mode).order('created_at',{ascending:false}).order('id').range(n*6,n*6+5),
      staff?letters().select('id',{head:true,count:'exact'}).eq('status','pending'):null
    ]);
    if(seq!==version||staff===session.hidden)return;
    open=!!settings.data?.accepting;
-   send.disabled=!open||busy; send.textContent=open?'Send anonymously ↗':'Postbox closed';
+   send.disabled=!open||busy; send.textContent=open?'Send letter ↗':'Postbox closed';
    if(settings.error||result.error||pending?.error){
      status.textContent='Could not load letters.';
      button(actions,'Retry',()=>show(mode,page));return;
    }
    const {data,count}=result;
    if(!count&&n)return show(mode);
-   status.textContent=count?'':mode==='approved'?'The first approved letter will appear here.':'No '+mode+' letters.';
+   status.textContent=count?'':mode==='approved'?'The first letter will appear here.':'No '+mode+' letters.';
    if(staff){
-     studio.textContent='Review letters ('+pending.count+') ↗';
-     for(const key of ['approved','pending','rejected']){
-       const label=key==='approved'?'Wall':key==='pending'?'Inbox ('+pending.count+')':'Rejected';
-       button(actions,label,()=>show(key),key===mode);
-     }
+     studio.textContent='Manage letters ↗';
      button(actions,open?'Pause letters':'Resume letters',()=>change(box().update({accepting:!open}).eq('singleton',true).select('accepting')));
-     if(mode==='pending'&&count)button(actions,'Approve all on page',()=>{
-       if(confirm('Publish these '+data.length+' letters?'))change(letters().update({status:'approved'}).eq('status','pending').in('id',data.map(x=>x.id)).select('id'));
-     });
    }
    for(const item of data){
      const card=document.createElement('article');
      card.innerHTML='<small></small><p></p><div class="mail-row"></div>';
      card.firstChild.textContent='TO '+item.recipient+' · '+new Date(item.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-     card.querySelector('p').textContent=item.body;
+     card.querySelector('p').textContent=item.body; const signature=document.createElement('small');signature.textContent='FROM '+(item.sender_name||'Anonymous');card.querySelector('p').after(signature);
      grid.append(card);
      if(!staff)continue;
      const row=card.lastChild;
-     const update=value=>change(letters().update({status:value}).eq('id',item.id).eq('status',mode).select('id'));
-     if(mode!=='approved')button(row,'Approve',()=>update('approved'));
-     if(mode!=='rejected')button(row,mode==='approved'?'Unpublish':'Reject',()=>update('rejected'));
      button(row,'Delete',()=>{if(confirm('Delete this letter permanently?'))change(letters().delete().eq('id',item.id).select('id'))},true);
    }
    if(n)button(pages,'← Previous',()=>show(mode,n-1));
@@ -192,14 +183,15 @@ function mountLetters(client,session,dialog){
    e.preventDefault();
    if(!open||busy)return;
    if(!body.value.trim()){body.setCustomValidity('Write a message first.');body.reportValidity();return}
+   const sender=form.elements.signature.value==='named'?nameInput.value.trim():null;if(sender===''){nameInput.reportValidity();return;}
    busy=send.disabled=body.disabled=to.disabled=true;
    receipt.textContent='Sending…';
    try{
      const token=localStorage.artelierPostToken ||= crypto.randomUUID();
-     const {error}=await letters().insert({body:body.value.trim(),artist:to.value||null,token});
+     const {error}=await letters().insert({body:body.value.trim(),artist:to.value||null,token,sender_name:sender});
      if(error)throw error;
-     form.reset();body.oninput();receipt.textContent='Letter received! It will appear here after review.';
-     if(!session.hidden)show(mode,page);
+     form.reset();syncName();body.oninput();receipt.textContent='Letter sent! It is now on the wall.';
+     await show('approved',0);
    }catch(err){
      receipt.textContent=({mail_limit:'Five letters sent this hour. Please try again later.',mail_closed:'The postbox is paused.',artist_unavailable:'Please choose another recipient.'})[err.message]||'Could not send. Check browser storage and connection, then retry.';
    }finally{busy=body.disabled=to.disabled=false;send.disabled=!open}
