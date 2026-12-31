@@ -322,7 +322,14 @@
     @media (max-width:360px){.nav-cta{padding-inline:8px}.nav-cta svg{display:none}.menu-toggle{width:35px;height:35px}.hero h1{font-size:13.8vw}.date-label{top:22%}.brand-script{font-size:61px}.concept-card{grid-template-columns:64px 1fr;gap:5px 12px}.concept-icon{width:59px;height:59px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.marquee{overflow-x:auto}}
   </style>
-</head>
+<style>
+#studio-dialog{width:min(580px,calc(100% - 28px));max-height:90dvh;overflow:auto;margin:auto;padding:clamp(22px,5vw,44px);background:#F9F8F4;color:#1a1a1a;border:1px solid #1a1a1a;box-shadow:6px 6px 0 #13B9D7;font-family:var(--sans, sans-serif)}
+#studio-dialog::backdrop{background:#1a1a1ab0;backdrop-filter:blur(5px)}
+#studio-dialog h2{font:italic 500 clamp(30px,6vw,46px)/1.1 Georgia,serif;text-align:center;margin:12px 0}
+.studio-kicker,.studio-label{font:600 11px/1.5 monospace;letter-spacing:.16em;text-transform:uppercase}
+.studio-kicker{text-align:center;color:#08778b}.studio-close{display:block;margin-left:auto;font-size:26px;background:none;border:0;cursor:pointer}
+.studio-roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 22px}.studio-role{padding:16px 12px;text-align:left;border:1px solid #aaa;background:transparent;cursor:pointer;color:#1a1a1a}.studio-role[aria-pressed=true]{border:2px solid #08778b;background:#e1f5f7;padding:15px 11px}.studio-role strong{display:block;font-family:Georgia,serif;font-size:17px;margin:8px 0}.studio-role small{font-size:11px}.studio-pass{display:flex;border:1px solid #1a1a1a;margin:8px 0;background:white}.studio-pass input{min-width:0;flex:1;padding:14px;background:white;color:#1a1a1a;border:0}.studio-pass button{padding:10px;background:none;border:0;cursor:pointer}.studio-submit{width:100%;padding:15px;background:#13B9D7;border:1px solid #1a1a1a;font-weight:700;letter-spacing:.1em;cursor:pointer}.studio-submit:disabled{opacity:.5}.studio-status{min-height:24px;font-size:13px;color:#9b2525;margin:8px 0}.studio-tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}.studio-tools[hidden],#studio-form[hidden],#studio-session[hidden]{display:none}
+</style></head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <!-- Reusable inline SVG definitions: original halftone sun, easel and koi.
@@ -365,7 +372,7 @@
         <li><a href="#guidelines">GUIDELINES</a></li>
         <li><a href="#gallery">GALLERY</a></li>
       </ul>
-      <a class="pill pill--sun nav-cta" href="#join"><svg aria-hidden="true" viewBox="0 0 180 180"><use href="#icon-sun"/></svg> Apply / Join <span aria-hidden="true">↗</span></a>
+      <a class="pill pill--sun nav-cta" href="#join"><svg aria-hidden="true" viewBox="0 0 180 180"><use href="#icon-sun"/></svg> Studio Login <span aria-hidden="true">↗</span></a>
       <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-menu">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="menu-stroke" d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -384,7 +391,7 @@
         </div>
         <p class="hero-sub">An exclusive creative playground for artists, muses, and creators. <strong>Immerse in the craft. Curate the persona.</strong></p>
         <div class="hero-actions">
-          <a class="pill pill--dark" href="#join">Find your canvas <span class="arrow" aria-hidden="true">↗</span></a>
+          <a class="pill pill--dark" href="#gallery">Explore the gallery <span class="arrow" aria-hidden="true">↗</span></a>
           <a class="text-link" href="#concept">Explore the concept</a>
         </div>
       </div>
@@ -429,22 +436,7 @@
       </div>
     </section>
 
-    <section id="join" class="audition wrap" aria-labelledby="join-title">
-      <div class="audition-card">
-        <svg class="audition-sun" aria-hidden="true" viewBox="0 0 180 180"><use href="#icon-sun"/></svg>
-        <svg class="audition-koi" aria-hidden="true" viewBox="0 0 140 140"><use href="#icon-koi"/></svg>
-        <h2 id="join-title">join the atelier.</h2>
-        <p>Submit your muse &amp; claim your canvas.</p>
-        <form class="audition-form" id="audition-form">
-          <div class="field"><label for="muse">Name / Muse</label><input id="muse" name="muse" type="text" placeholder="Your artist name" maxlength="80" required autocomplete="name"></div>
-          <div class="field"><label for="medium">Artistic medium</label><select id="medium" name="medium" required><option value="" disabled selected>Select medium</option><option>Painter / Illustrator</option><option>Musician</option><option>Sculptor</option><option>Writer</option><option>Photographer</option><option>Dancer / Performer</option><option>Designer</option><option>Multidisciplinary / Other</option></select></div>
-          <div class="field"><label for="portfolio">Portfolio / Social link</label><input id="portfolio" name="portfolio" type="url" placeholder="https://…" required autocomplete="url" inputmode="url"></div>
-          <button type="submit" class="pill pill--dark">Submit Audition <span class="arrow" aria-hidden="true">→</span></button>
-        </form>
-        <div class="form-feedback" id="form-feedback" role="alert"></div>
-        <p class="form-note">Demo audition • Your details are not sent or saved.</p>
-      </div>
-    </section>
+    <section id="join" class="audition wrap"><div class="audition-card"><h2>Behind the canvas.</h2><p>A private entrance for the hands that shape ARTELIER.</p><button type="button" class="pill pill--dark studio-login" style="margin-top:24px">Enter the studio ↗</button></div></section>
 
     <section class="roster wrap" id="roster" aria-labelledby="roster-title">
       <div class="section-heading">
@@ -487,7 +479,7 @@
     <svg class="footer-symbol footer-easel" aria-hidden="true" viewBox="0 0 120 120"><use href="#icon-easel"/></svg>
     <div class="wrap">
       <div class="footer-top">
-        <div class="footer-intro"><strong>For the love of the craft.</strong><p>A creative circle for artists, muses, and the stories we make together.</p><a class="pill pill--sun" href="#join" style="color:var(--ink);font-size:12px">Join the atelier <span aria-hidden="true">↗</span></a></div>
+        <div class="footer-intro"><strong>For the love of the craft.</strong><p>A creative circle for artists, muses, and the stories we make together.</p><a class="pill pill--sun" href="#join" style="color:var(--ink);font-size:12px">Studio Login <span aria-hidden="true">↗</span></a></div>
         <div><h3>Explore</h3><nav class="footer-links" aria-label="Footer navigation"><a href="#about">ABOUT</a><a href="#guidelines">RULES</a><a href="#gallery">ARCHIVE</a><a href="#roster">MEMBERS</a></nav></div>
         <div><h3>Find us</h3><div class="socials" aria-label="Social media placeholders">
           <!-- Replace these spans with linked anchors when handles are ready. -->
@@ -536,43 +528,6 @@
     });
     window.matchMedia('(min-width: 761px)').addEventListener('change', event => { if(event.matches) closeMenu(); });
 
-    // Audition — local demo only. Connect a backend to the submit handler when ready.
-    const form = document.querySelector('#audition-form');
-    const feedback = document.querySelector('#form-feedback');
-    const toast = document.querySelector('#toast');
-    const toastTitle = document.querySelector('#toast-title');
-    const toastMessage = document.querySelector('#toast-message');
-    const museInput = document.querySelector('#muse');
-    const portfolioInput = document.querySelector('#portfolio');
-    let toastTimer;
-    function hideToast(){ toast.hidden = true; clearTimeout(toastTimer); }
-    document.querySelector('.toast-close').addEventListener('click',hideToast);
-    [museInput,portfolioInput].forEach(field => field.addEventListener('input', () => {
-      field.setCustomValidity(''); feedback.textContent = '';
-    }));
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      const name = museInput.value.trim();
-      if (name.length < 2) {
-        museInput.setCustomValidity('Please enter at least two characters for your muse name.');
-        museInput.reportValidity(); return;
-      }
-      let url;
-      try { url = new URL(portfolioInput.value.trim()); }
-      catch { url = null; }
-      if (!url || !['http:','https:'].includes(url.protocol) || !url.hostname.includes('.')) {
-        portfolioInput.setCustomValidity('Please enter a valid public web link beginning with https:// or http://.');
-        portfolioInput.reportValidity(); return;
-      }
-      feedback.textContent = '';
-      toastTitle.textContent = 'Audition preview complete!';
-      toastMessage.textContent = 'Thank you, ' + name + '. Your form passed validation. This demo does not send or save your audition.';
-      toast.hidden = false;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(hideToast,9000);
-      form.reset();
-    });
-
     // Roster carousel — native horizontal scrolling + snap, with responsive arrows.
     const track = document.querySelector('#roster-track');
     const prev = document.querySelector('#prev');
@@ -602,7 +557,7 @@
     window.addEventListener('resize',updateArrows);
     updateArrows();
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
-  <script type="module" src="./appwrite.js"></script>
-</body>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script type="module" src="./studio.js"></script>
+<dialog id="studio-dialog" aria-labelledby="studio-title"><button class="studio-close" type="button" aria-label="Close">×</button><div style="text-align:center;color:#13B9D7;font-size:42px" aria-hidden="true">✦</div><p class="studio-kicker">ARTELIER · BEHIND THE CANVAS</p><h2 id="studio-title">The Studio Entrance</h2><p style="text-align:center;margin-bottom:24px">Every masterpiece has a backstage. This one belongs to the hands behind ARTELIER.</p><form id="studio-form"><p class="studio-label">Enter as</p><div class="studio-roles"><button type="button" class="studio-role" data-role="owner" aria-pressed="true">♔<strong>The Director's Office</strong><small>ARTELIER Owner</small></button><button type="button" class="studio-role" data-role="admin" aria-pressed="false">✦<strong>The Curator's Desk</strong><small>ARTELIER Administrator</small></button></div><label class="studio-label" for="studio-password">Secret passcode</label><div class="studio-pass"><input id="studio-password" type="password" autocomplete="current-password" required><button type="button" id="studio-show">Show</button></div><p class="studio-status" role="status" aria-live="polite"></p><button class="studio-submit" type="submit">ENTER THE STUDIO ✦</button></form><div id="studio-session" hidden><p id="studio-welcome" style="text-align:center"></p><p style="text-align:center;margin:12px 0">Management tools are being prepared.</p><div class="studio-tools"><button class="pill pill--dark" id="studio-logout" type="button">Log out</button></div><p id="studio-session-status" role="status"></p></div></dialog></body>
 </html>
