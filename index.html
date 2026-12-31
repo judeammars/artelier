@@ -330,11 +330,11 @@
 .studio-kicker{text-align:center;color:#08778b}.studio-close{display:block;margin-left:auto;font-size:26px;background:none;border:0;cursor:pointer}
 .studio-roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 22px}.studio-role{padding:16px 12px;text-align:left;border:1px solid #aaa;background:transparent;cursor:pointer;color:#1a1a1a}.studio-role[aria-pressed=true]{border:2px solid #08778b;background:#e1f5f7;padding:15px 11px}.studio-role strong{display:block;font-family:Georgia,serif;font-size:17px;margin:8px 0}.studio-role small{font-size:11px}.studio-pass{display:flex;border:1px solid #1a1a1a;margin:8px 0;background:white}.studio-pass input{min-width:0;flex:1;padding:14px;background:white;color:#1a1a1a;border:0}.studio-pass button{padding:10px;background:none;border:0;cursor:pointer}.studio-submit{width:100%;padding:15px;background:#13B9D7;border:1px solid #1a1a1a;font-weight:700;letter-spacing:.1em;cursor:pointer}.studio-submit:disabled{opacity:.5}.studio-status{min-height:24px;font-size:13px;color:#9b2525;margin:8px 0}.studio-tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}.studio-tools[hidden],#studio-form[hidden],#studio-session[hidden]{display:none}
 </style><style>
-/* Adapted from reference: 90-second continuous sun rotation. */
-@keyframes artelier-sun-spin { from { rotate:0deg } to { rotate:360deg } }
-.hero-sun,.float-sun,.footer-sun,.art-type > svg,.concept-icon:has(use[href="#icon-sun"]){rotate:0deg;transform-origin:center;animation-name:artelier-sun-spin;animation-duration:90s;animation-timing-function:linear;animation-iteration-count:infinite}
-.float-sun{animation:artelier-sun-spin 90s linear infinite,float 5s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.hero-sun,.float-sun,.footer-sun,.art-type > svg,.concept-icon{animation:none!important}}
+/* Spin the artwork inside its stationary SVG viewport. */
+@keyframes artelier-sun-spin { from { transform:rotate(0deg) } to { transform:rotate(360deg) } }
+.hero-sun,.float-sun,.footer-sun,.art-type > svg,.concept-icon:has(use[href="#icon-sun"]){animation:none!important;rotate:none}
+.hero-sun > use,.float-sun > use,.footer-sun > use,.art-type > svg > use[href="#icon-sun"],.concept-icon > use[href="#icon-sun"]{transform-box:view-box;transform-origin:50% 50%;animation:artelier-sun-spin 90s linear infinite}
+@media(prefers-reduced-motion:reduce){use[href="#icon-sun"]{animation:none!important}}
 </style></head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
