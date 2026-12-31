@@ -79,10 +79,10 @@ function mountLetters(client,session,dialog){
  const root=document.createElement('section');
  root.id='letters';
  root.setAttribute('aria-labelledby','mailTitle');
- document.querySelector('#guidelines').before(root);
+ document.querySelector('main').append(root);
  const link=document.createElement('li');
  link.innerHTML='<a href="#letters">LETTERS</a>';
- document.querySelector('#mobile-menu a[href="#guidelines"]').parentElement.before(link);
+ document.querySelector('#mobile-menu').append(link);
  link.onclick=()=>{if(link.parentElement.classList.contains('is-open')) document.querySelector('.menu-toggle').click()};
  root.innerHTML=`<style>
  #letters{padding:clamp(48px,7vw,100px) 0;border-block:var(--line);background:#e3f6f9;scroll-margin-top:90px}
