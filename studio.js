@@ -19,7 +19,7 @@ const style=document.createElement('style');style.textContent=`
 #cms-bar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9990;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 24px);padding:10px;background:#F9F8F4;border:1px solid #1a1a1a;box-shadow:4px 4px #13B9D7;color:#1a1a1a;font:13px Arial,sans-serif}
 #cms-bar[hidden],#cms-bar button[hidden]{display:none}#cms-bar button,.cms-pencil{border:1px solid #1a1a1a;background:#FBE165;color:#1a1a1a;padding:8px 12px;cursor:pointer;font-weight:bold}#cms-save{background:#13B9D7!important}.cms-target{outline:2px dashed #13B9D7!important;outline-offset:4px;cursor:pointer!important}.cms-target:hover{outline-style:solid!important}.cms-editor{width:min(560px,calc(100% - 24px));max-height:85dvh;overflow:auto;margin:auto;padding:24px;background:#F9F8F4;color:#1a1a1a;border:1px solid #1a1a1a;box-shadow:5px 5px #13B9D7}.cms-editor::backdrop{background:#0008}.cms-editor textarea,.cms-editor input{display:block;width:100%;padding:12px;border:1px solid #aaa;background:white;color:#111;margin:12px 0}.cms-editor button{padding:10px 14px;border:1px solid #111;background:#FBE165;cursor:pointer;margin-right:8px}.cms-editor h2{font:italic 28px Georgia,serif}.cms-custom-image{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}.cms-image-host{position:relative;overflow:hidden}
 `;document.head.append(style);
-const bar=document.createElement('div');bar.id='cms-bar';bar.hidden=true;bar.innerHTML='<span id="cms-role"></span><button id="cms-start">✎ Edit Website</button><button id="cms-save" hidden>Save Changes</button><button id="cms-cancel" hidden>Cancel</button><span id="cms-status" role="status"></span>';document.body.append(bar);
+const bar=document.createElement('div');bar.id='cms-bar';bar.hidden=true;bar.innerHTML='<span id="cms-role"></span><button id="cms-start">Edit Website</button><button id="cms-save" hidden>Save Changes</button><button id="cms-cancel" hidden>Cancel</button><span id="cms-status" role="status"></span>';document.body.append(bar);
 const editor=document.createElement('dialog');editor.className='cms-editor';editor.innerHTML='<form><h2>Edit content</h2><label id="cms-field-label" for="cms-value"></label><textarea id="cms-value" rows="5" maxlength="4000"></textarea><p id="cms-field-error" role="alert"></p><button type="submit">Apply preview</button><button type="button" id="cms-field-cancel">Cancel</button><button type="button" id="cms-reset">Restore original</button></form>';document.body.append(editor);
 const fields=new Map();
 function add(key,selector,label,type='text'){const el=document.querySelector(selector);if(el)fields.set(key,{el,label,type,original:el.textContent,html:el.innerHTML});}
@@ -49,7 +49,7 @@ const rosterManage=document.createElement('button');rosterManage.type='button';r
 const rosterDialog=document.createElement('dialog');rosterDialog.className='cms-editor';rosterDialog.innerHTML='<form><h2>Artist profile</h2><label>Artist name<input name="display_name" required maxlength="100"></label><label>Muse<input name="muse" maxlength="100"></label><label>Community Role<select name="display_role"><option value="owner">Director</option><option value="admin">Curator</option><option value="member">Artist</option></select></label><label>Artistic medium (comma separated)<input name="medium" maxlength="200"></label><label>Description<textarea name="bio" maxlength="2000"></textarea></label><label>Portrait URL<input name="image_url" type="url"></label><label>Upload portrait (max 5 MiB)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label><label>Order<input name="position" type="number" min="0" max="999999" required></label><label><input name="published" type="checkbox" style="display:inline;width:auto"> Visible to visitors</label><p role="status"></p><button type="submit">Save Artist</button><button type="button" data-cancel>Cancel</button><button type="button" data-delete>Remove Artist</button></form>';document.body.append(rosterDialog);
 const rf=rosterDialog.querySelector('form'), rs=rf.querySelector('[role=status]');let rosterRows=[], rosterSelected=null, rosterBusy=false, rosterLoaded=false;
 function rosterEl(tag,cls,value){const e=document.createElement(tag);e.className=cls;if(value!=null)e.textContent=value;return e;}
-function drawRoster(){if(!rosterLoaded)return;const manage=!!active&&editing;rosterManage.hidden=!manage;rosterTrack.replaceChildren();rosterNote.textContent=manage?'Manage your artists. Changes to each artist are saved separately.':'Meet the artists and muses of ARTELIER.';for(const a of rosterRows){if(!a.published&&!manage)continue;const card=rosterEl('article','artist-card'), art=rosterEl('div','artist-art artist-art--paint'), body=rosterEl('div','artist-body');art.style.position='relative';if(a.image_url&&validImage(a.image_url)){const im=rosterEl('img','');im.src=a.image_url;im.alt=a.display_name;im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';art.append(im);}else art.append(rosterEl('span','initials',a.display_name.slice(0,2).toUpperCase()));const badge=rosterEl('span','status',a.published?({owner:'Director',admin:'Curator',member:'Artist'}[a.display_role]||'Artist'):'Hidden');badge.style.zIndex='2';art.append(badge);body.append(rosterEl('h3','artist-name',a.display_name));if(a.muse)body.append(rosterEl('p','artist-quote','Muse: '+a.muse));body.append(rosterEl('span','medium',(a.medium||[]).join(' · ')),rosterEl('p','artist-quote',a.bio||''));if(manage){const b=rosterEl('button','pill pill--sun','✎ Edit Artist');b.type='button';b.onclick=()=>openRoster(a);body.append(b);}card.append(art,body);rosterTrack.append(card);}if(!rosterTrack.children.length)rosterTrack.append(rosterEl('p','roster-empty','The roster is awaiting its first artists.'));rosterTrack.dispatchEvent(new Event('scroll'));}
+function drawRoster(){if(!rosterLoaded)return;const manage=!!active&&editing;rosterManage.hidden=!manage;rosterTrack.replaceChildren();rosterNote.textContent=manage?'Manage your artists. Changes to each artist are saved separately.':'Meet the artists and muses of ARTELIER.';for(const a of rosterRows){if(!a.published&&!manage)continue;const card=rosterEl('article','artist-card'), art=rosterEl('div','artist-art artist-art--paint'), body=rosterEl('div','artist-body');art.style.position='relative';if(a.image_url&&validImage(a.image_url)){const im=rosterEl('img','');im.src=a.image_url;im.alt=a.display_name;im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';art.append(im);}else art.append(rosterEl('span','initials',a.display_name.slice(0,2).toUpperCase()));const badge=rosterEl('span','status',a.published?({owner:'Director',admin:'Curator',member:'Artist'}[a.display_role]||'Artist'):'Hidden');badge.style.zIndex='2';art.append(badge);body.append(rosterEl('h3','artist-name',a.display_name));if(a.muse)body.append(rosterEl('p','artist-quote','Muse: '+a.muse));body.append(rosterEl('span','medium',(a.medium||[]).join(' · ')),rosterEl('p','artist-quote',a.bio||''));if(manage){const b=rosterEl('button','pill pill--sun','Edit Artist');b.type='button';b.onclick=()=>openRoster(a);body.append(b);}card.append(art,body);rosterTrack.append(card);}if(!rosterTrack.children.length)rosterTrack.append(rosterEl('p','roster-empty','The roster is awaiting its first artists.'));rosterTrack.dispatchEvent(new Event('scroll'));}
 let rosterRequest=0;async function loadRoster(){if(!client)return;const seq=++rosterRequest;let q=client.from('artelier_roster').select('*').order('position').order('id');if(!active)q=q.eq('published',true);const {data,error}=await q;if(seq!==rosterRequest)return;if(error){rosterNote.textContent='Could not load artist roster. Please refresh.';return;}rosterRows=data||[];rosterLoaded=true;drawRoster();}
 function openRoster(a){if(!active||!editing||rosterBusy)return;rosterSelected=a;rf.reset();for(const k of ['display_name','muse','bio','image_url'])rf.elements[k].value=a?.[k]||'';rf.elements.medium.value=(a?.medium||[]).join(', ');rf.elements.position.value=a?.position??Math.max(0,...rosterRows.map(x=>x.position+1));rf.elements.published.checked=a?.published??true;rf.querySelector('[data-delete]').hidden=!a;rs.textContent='';rosterDialog.showModal();}
 rosterManage.onclick=()=>openRoster(null);rf.querySelector('[data-cancel]').onclick=()=>{if(!rosterBusy)rosterDialog.close();};rosterDialog.addEventListener('cancel',e=>{if(rosterBusy)e.preventDefault();});
@@ -114,7 +114,7 @@ function mountLetters(client,session,dialog){
  <div class="mail-row"><label for="mailTo" class="mail-tag">TO</label><select id="mailTo"><option value="">ARTELIER</option></select>
  <svg width="58" height="64" style="border:1px dashed;transform:rotate(7deg)" aria-hidden="true" viewBox="0 0 180 180"><use href="#icon-sun"/></svg></div>
  <fieldset style="margin-top:16px"><legend class="mail-tag">FROM</legend><label><input type="radio" name="signature" value="anonymous" checked> Anonymous</label> &nbsp; <label><input type="radio" name="signature" value="named"> Use my name</label><input id="mailName" aria-label="Your name" placeholder="Your name or alias" maxlength="60" hidden disabled style="width:100%;padding:8px;border-bottom:1px solid;margin-top:8px;background:transparent"></fieldset><textarea rows="4" required maxlength="500" aria-label="Your letter" placeholder="Dear Atelier, …"></textarea>
- <div class="mail-row"><small id="chars">0 / 500</small><button class="pill pill--sun" disabled>Send letter ↗</button></div>
+ <div class="mail-row"><small id="chars">0 / 500</small><button class="pill pill--sun" disabled>Send letter</button></div>
  <p style="font-size:13px">Letters appear publicly immediately. Be respectful and leave out private details.</p>
  <div role="status" id="receipt"></div></form></div>
  <div style="margin-top:52px;border-top:var(--line);padding-top:24px" class="mail-row">
@@ -132,7 +132,7 @@ function mountLetters(client,session,dialog){
  body.oninput=()=>{$('#chars').textContent=body.value.length+' / 500';body.setCustomValidity('')};
  let mode='approved',page=0,version=0,open=false,busy=false;
  const box=()=>client.from('artelier_postbox'), letters=()=>client.from('artelier_letters');
- const studio=button(session,'Manage letters ↗',()=>{dialog.close();show('approved');root.scrollIntoView()});
+ const studio=button(session,'Manage letters',()=>{dialog.close();show('approved');root.scrollIntoView()});
  session.querySelector(".studio-tools").prepend(studio);
  async function show(next=mode,n=0){
    const seq=++version,staff=!session.hidden;
@@ -147,7 +147,7 @@ function mountLetters(client,session,dialog){
    ]);
    if(seq!==version||staff===session.hidden)return;
    open=!!settings.data?.accepting;
-   send.disabled=!open||busy; send.textContent=open?'Send letter ↗':'Postbox closed';
+   send.disabled=!open||busy; send.textContent=open?'Send letter':'Postbox closed';
    if(settings.error||result.error||pending?.error){
      status.textContent='Could not load letters.';
      button(actions,'Retry',()=>show(mode,page));return;
@@ -156,7 +156,7 @@ function mountLetters(client,session,dialog){
    if(!count&&n)return show(mode);
    status.textContent=count?'':mode==='approved'?'The first letter will appear here.':'No '+mode+' letters.';
    if(staff){
-     studio.textContent='Manage letters ↗';
+     studio.textContent='Manage letters';
      button(actions,open?'Pause letters':'Resume letters',()=>change(box().update({accepting:!open}).eq('singleton',true).select('accepting')));
    }
    for(const item of data){
@@ -169,9 +169,9 @@ function mountLetters(client,session,dialog){
      const row=card.lastChild;
      button(row,'Delete',()=>{if(confirm('Delete this letter permanently?'))change(letters().delete().eq('id',item.id).select('id'))},true);
    }
-   if(n)button(pages,'← Previous',()=>show(mode,n-1));
+   if(n)button(pages,'Previous',()=>show(mode,n-1));
    if(count>6)pages.append((n+1)+' / '+Math.ceil(count/6));
-   if(count>(n+1)*6)button(pages,'Next →',()=>show(mode,n+1));
+   if(count>(n+1)*6)button(pages,'Next',()=>show(mode,n+1));
  }
  async function change(query){
    if(session.hidden)return;
