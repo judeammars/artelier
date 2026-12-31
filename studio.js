@@ -69,3 +69,147 @@ let drag=null;cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,a:Number(cx.val
 cropDialog.querySelector('[data-apply]').onclick=()=>{if(cropBusy||!cropImg)return;cropBusy=true;const b=cropDialog.querySelector('[data-apply]');b.disabled=true;cv.toBlob(blob=>{try{if(!blob)throw Error('Could not crop image');const dt=new DataTransfer();dt.items.add(new File([blob],'adjusted-photo.jpg',{type:'image/jpeg'}));cropInput.files=dt.files;cropDispatch=true;cropInput.dispatchEvent(new Event('change',{bubbles:true}));cropDialog.close();}catch(e){cropDialog.querySelector('[role=status]').textContent=e.message;}finally{cropDispatch=false;cropBusy=false;b.disabled=false;}},'image/jpeg',.92);};
 fileInput.addEventListener('change',()=>{const el=fields.get(selected)?.el;openCrop(fileInput,el?.clientWidth&&el?.clientHeight?el.clientWidth/el.clientHeight:1);});
 rf.elements.photo.addEventListener('change',()=>{const el=rosterTrack.querySelector('.artist-art');openCrop(rf.elements.photo,el?.clientWidth&&el?.clientHeight?el.clientWidth/el.clientHeight:1);});
+
+
+// Anonymous letters and Studio moderation
+function mountLetters(client,session,dialog){
+ const root=document.createElement('section');
+ root.id='letters';
+ root.setAttribute('aria-labelledby','mailTitle');
+ document.querySelector('#guidelines').before(root);
+ const link=document.createElement('li');
+ link.innerHTML='<a href="#letters">LETTERS</a>';
+ document.querySelector('#mobile-menu a[href="#guidelines"]').parentElement.before(link);
+ link.onclick=()=>{if(link.parentElement.classList.contains('is-open')) document.querySelector('.menu-toggle').click()};
+ root.innerHTML=`<style>
+ #letters{padding:clamp(48px,7vw,100px) 0;border-block:var(--line);background:#e3f6f9;scroll-margin-top:90px}
+ #letters [hidden]{display:none!important}
+ .mail-layout,.mail-grid{display:grid;gap:24px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+ #mailTitle{font:500 clamp(42px,5.6vw,86px)/1.06 var(--display);letter-spacing:-.055em;margin:18px 0}
+ #mailTitle em{font:400 1.14em/.9 var(--script);color:#00788c}
+ #letters p{line-height:1.6;max-width:40ch;margin:10px 0}
+ #letters form,.mail-grid article{background:#fffdf4;border:var(--line);padding:clamp(16px,2.6vw,36px);box-shadow:5px 5px var(--ink);overflow-wrap:anywhere}
+ #letters form{border-top:7px solid transparent;background:linear-gradient(#fffdf4,#fffdf4) padding-box,repeating-linear-gradient(120deg,var(--ink) 0 1px,var(--cyan) 1px 15px,#fff 15px 25px,var(--sun) 25px 40px,#fff 40px 50px) border-box}
+ .mail-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+ #letters select,#letters textarea{font:16px/1.8 var(--body);color:inherit;min-width:0;border:none;background:transparent}
+ #letters select{flex:1;border-bottom:var(--line)}
+ #letters textarea{width:100%;margin:16px 0;resize:vertical;background:repeating-linear-gradient(transparent 0 calc(1.8em - 1px),#1a1a1a30 calc(1.8em - 1px) 1.8em)}
+ #letters small,.mail-tag{font: bold 11px/1.6 var(--mono);letter-spacing:.06em}
+ #letters button:disabled{opacity:.55;cursor:wait}
+ .mail-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:stretch;margin:20px 0}
+ .mail-grid article{box-shadow:3px 3px var(--ink);background:white}
+ .mail-grid article:nth-child(3n+2){background:#fef8e1}
+ .mail-grid p{white-space:pre-wrap;font:18px var(--display)}
+ #letters h3{font:500 34px var(--display);margin:0}
+ #letters button{font-size:13px;padding:9px 15px}
+ @media(max-width:760px){.mail-layout{grid-template-columns:1fr}}
+ </style>
+ <div class="wrap">
+ <div class="mail-layout">
+ <div><span class="mail-tag">✦ &nbsp; ANONYMOUS POST &nbsp; / &nbsp; ARTELIER</span>
+ <h2 id="mailTitle">Letters to<br><em>the Atelier</em></h2>
+ <p>Tell an artist what stayed with you, or leave a note for the whole atelier.</p>
+ <small>NO SIGNATURE · 5 LETTERS PER HOUR</small></div>
+ <form>
+ <div class="mail-row"><label for="mailTo" class="mail-tag">TO</label><select id="mailTo"><option value="">ARTELIER</option></select>
+ <svg width="58" height="64" style="border:1px dashed;transform:rotate(7deg)" aria-hidden="true" viewBox="0 0 180 180"><use href="#icon-sun"/></svg></div>
+ <textarea rows="4" required maxlength="500" aria-label="Your anonymous letter" placeholder="Dear Atelier, …"></textarea>
+ <div class="mail-row"><small id="chars">0 / 500</small><button class="pill pill--sun" disabled>Send anonymously ↗</button></div>
+ <p style="font-size:13px">Approved letters appear publicly on the wall. Leave out personal details.</p>
+ <div role="status" id="receipt"></div></form></div>
+ <div style="margin-top:52px;border-top:var(--line);padding-top:24px" class="mail-row">
+ <h3>Letter Wall</h3><div class="mail-row" id="mailActions"></div></div>
+ <div role="status" id="mailStatus"></div><div class="mail-grid"></div>
+ <div class="mail-row" id="mailPages"></div></div>`;
+ const $=s=>root.querySelector(s);
+ const form=$('form'), body=$('textarea'),to=$('select'),send=$('button'),receipt=$('#receipt'),grid=$('.mail-grid'),status=$('#mailStatus');
+ const button=(parent,title,fn,dark=false)=>{
+   const b=document.createElement('button');
+   b.type='button'; b.className='pill '+(dark?'pill--dark':'pill--sun');
+   b.textContent=title; b.onclick=fn; parent.append(b);return b;
+ };
+ body.oninput=()=>{$('#chars').textContent=body.value.length+' / 500';body.setCustomValidity('')};
+ let mode='approved',page=0,version=0,open=false,busy=false;
+ const box=()=>client.from('artelier_postbox'), letters=()=>client.from('artelier_letters');
+ const studio=button(session,'Review letters ↗',()=>{dialog.close();show('pending');root.scrollIntoView()});
+ session.querySelector(".studio-tools").prepend(studio);
+ async function show(next=mode,n=0){
+   const seq=++version,staff=!session.hidden;
+   mode=staff?next:'approved';page=n;
+   const actions=$('#mailActions'),pages=$('#mailPages');
+   grid.replaceChildren(); actions.replaceChildren();pages.replaceChildren();
+   status.textContent='Loading letters…';
+   const [settings,result,pending]=await Promise.all([
+     box().select('accepting').single(),
+     letters().select('id,recipient,body,created_at',{count:'exact'}).eq('status',mode).order('created_at',{ascending:false}).order('id').range(n*6,n*6+5),
+     staff?letters().select('id',{head:true,count:'exact'}).eq('status','pending'):null
+   ]);
+   if(seq!==version||staff===session.hidden)return;
+   open=!!settings.data?.accepting;
+   send.disabled=!open||busy; send.textContent=open?'Send anonymously ↗':'Postbox closed';
+   if(settings.error||result.error||pending?.error){
+     status.textContent='Could not load letters.';
+     button(actions,'Retry',()=>show(mode,page));return;
+   }
+   const {data,count}=result;
+   if(!count&&n)return show(mode);
+   status.textContent=count?'':mode==='approved'?'The first approved letter will appear here.':'No '+mode+' letters.';
+   if(staff){
+     studio.textContent='Review letters ('+pending.count+') ↗';
+     for(const key of ['approved','pending','rejected']){
+       const label=key==='approved'?'Wall':key==='pending'?'Inbox ('+pending.count+')':'Rejected';
+       button(actions,label,()=>show(key),key===mode);
+     }
+     button(actions,open?'Pause letters':'Resume letters',()=>change(box().update({accepting:!open}).eq('singleton',true).select('accepting')));
+     if(mode==='pending'&&count)button(actions,'Approve all on page',()=>{
+       if(confirm('Publish these '+data.length+' letters?'))change(letters().update({status:'approved'}).eq('status','pending').in('id',data.map(x=>x.id)).select('id'));
+     });
+   }
+   for(const item of data){
+     const card=document.createElement('article');
+     card.innerHTML='<small></small><p></p><div class="mail-row"></div>';
+     card.firstChild.textContent='TO '+item.recipient+' · '+new Date(item.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+     card.querySelector('p').textContent=item.body;
+     grid.append(card);
+     if(!staff)continue;
+     const row=card.lastChild;
+     const update=value=>change(letters().update({status:value}).eq('id',item.id).eq('status',mode).select('id'));
+     if(mode!=='approved')button(row,'Approve',()=>update('approved'));
+     if(mode!=='rejected')button(row,mode==='approved'?'Unpublish':'Reject',()=>update('rejected'));
+     button(row,'Delete',()=>{if(confirm('Delete this letter permanently?'))change(letters().delete().eq('id',item.id).select('id'))},true);
+   }
+   if(n)button(pages,'← Previous',()=>show(mode,n-1));
+   if(count>6)pages.append((n+1)+' / '+Math.ceil(count/6));
+   if(count>(n+1)*6)button(pages,'Next →',()=>show(mode,n+1));
+ }
+ async function change(query){
+   if(session.hidden)return;
+   const {data,error}=await query;
+   await show(mode,page);
+   if(error||!data?.length)status.textContent='Could not save. Check your access and retry.';
+ }
+ form.onsubmit=async e=>{
+   e.preventDefault();
+   if(!open||busy)return;
+   if(!body.value.trim()){body.setCustomValidity('Write a message first.');body.reportValidity();return}
+   busy=send.disabled=body.disabled=to.disabled=true;
+   receipt.textContent='Sending…';
+   try{
+     const token=localStorage.artelierPostToken ||= crypto.randomUUID();
+     const {error}=await letters().insert({body:body.value.trim(),artist:to.value||null,token});
+     if(error)throw error;
+     form.reset();body.oninput();receipt.textContent='Letter received! It will appear here after review.';
+     if(!session.hidden)show(mode,page);
+   }catch(err){
+     receipt.textContent=({mail_limit:'Five letters sent this hour. Please try again later.',mail_closed:'The postbox is paused.',artist_unavailable:'Please choose another recipient.'})[err.message]||'Could not send. Check browser storage and connection, then retry.';
+   }finally{busy=body.disabled=to.disabled=false;send.disabled=!open}
+ };
+ new MutationObserver(()=>show('approved')).observe(session,{attributes:true,attributeFilter:['hidden']});
+ client.from('artelier_roster').select('id,display_name').eq('published',true).order('position').then(({data})=>{
+   for(const a of data||[])to.add(new Option(a.display_name,a.id));
+ });
+ show();
+ if(location.hash==='#letters')root.scrollIntoView();
+}
+
+if(client)mountLetters(client,session,dialog);
