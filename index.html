@@ -321,7 +321,18 @@
     }
     @media (max-width:360px){.nav-cta{padding-inline:8px}.nav-cta svg{display:none}.menu-toggle{width:35px;height:35px}.hero h1{font-size:13.8vw}.date-label{top:22%}.brand-script{font-size:61px}.concept-card{grid-template-columns:64px 1fr;gap:5px 12px}.concept-icon{width:59px;height:59px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.marquee{overflow-x:auto}}
-  </style>
+   
+body.entrance-locked{height:100dvh;overflow:hidden;overscroll-behavior:none}
+html:has(body.entrance-locked){overflow:hidden;overscroll-behavior:none}
+body.entrance-locked main{height:100dvh;display:flex;flex-direction:column;padding-top:clamp(82px,12vh,115px);box-sizing:border-box}
+body.entrance-locked main> :not(.hero):not(.marquee),body.entrance-locked footer{display:none!important}
+body.entrance-locked .hero{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px 0 22px}
+body.entrance-locked .hero-intro{width:100%;margin:0 auto}
+body.entrance-locked .marquee{flex-shrink:0}
+#enter-atelier{cursor:pointer}
+body:not(.entrance-locked) #enter-atelier{display:none}
+@media(max-height:550px){body.entrance-locked .hero h1{font-size:clamp(40px,10vw,95px)}body.entrance-locked .brand-script{font-size:42px}body.entrance-locked .hero-kicker{margin-bottom:4px}body.entrance-locked .hero-sub{margin-top:10px}body.entrance-locked .hero-actions{margin-top:10px}}
+</style>
 <style>
 #studio-dialog{width:min(580px,calc(100% - 28px));max-height:90dvh;overflow:auto;margin:auto;padding:clamp(22px,5vw,44px);background:#F9F8F4;color:#1a1a1a;border:1px solid #1a1a1a;box-shadow:6px 6px 0 #13B9D7;font-family:var(--sans, sans-serif)}
 #studio-dialog::backdrop{background:#1a1a1ab0;backdrop-filter:blur(5px)}
@@ -336,7 +347,7 @@
 .hero-sun > use,.float-sun > use,.footer-sun > use,.art-type > svg > use[href="#icon-sun"],.concept-icon > use[href="#icon-sun"]{transform-box:view-box;transform-origin:50% 50%;animation:artelier-sun-spin 90s linear infinite}
 @media(prefers-reduced-motion:reduce){use[href="#icon-sun"]{animation:none!important}}
 </style></head>
-<body>
+<body class="entrance-locked">
   <a class="skip" href="#main">Skip to content</a>
   <!-- Reusable inline SVG definitions: original halftone sun, easel and koi.
        Place <svg><use href="#icon-name"/></svg> wherever needed. -->
@@ -376,7 +387,7 @@
         <li><a href="#concept">CONCEPT</a></li>
         <li><a href="#roster">ROSTER</a></li>
         
-        <li><a href="#gallery">GALLERY</a></li>
+        
       </ul>
       <a class="pill pill--sun nav-cta" href="#join"><svg aria-hidden="true" viewBox="0 0 180 180"><use href="#icon-sun"/></svg> Studio Login</a>
       <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-menu">
@@ -397,20 +408,7 @@
         </div>
         <p class="hero-sub">An exclusive creative playground for artists, muses, and creators. <strong>Immerse in the craft. Curate the persona.</strong></p>
         
-      </div>
-      <!-- Gallery: self-contained, art-directed image placeholders, ready for
-           member photos or art. Replace individual .art blocks as desired. -->
-      <div class="collage" id="gallery" aria-label="Gallery of example artistic mediums">
-        <div class="collage-strip">
-          <figure class="cutout"><span class="tape" aria-hidden="true"></span><div class="art art-paint" role="img" aria-label="Abstract painting placeholder"><div class="paint-swatch" aria-hidden="true"></div></div><figcaption><span>Visual art</span><span>✦</span></figcaption></figure>
-          <figure class="cutout"><div class="art art-canvas" role="img" aria-label="Illustration placeholder of a canvas and easel"><svg aria-hidden="true" viewBox="0 0 120 120"><use href="#icon-easel"/></svg></div><figcaption><span>In the studio</span></figcaption></figure>
-          <figure class="cutout"><span class="tape" aria-hidden="true"></span><div class="art art-type" role="img" aria-label="Typography artwork placeholder reading make art"><svg aria-hidden="true" viewBox="0 0 180 180"><use href="#icon-sun"/></svg><span>make<br>art.</span></div><figcaption><span>Creative practice</span><span>✦</span></figcaption></figure>
-          <figure class="cutout"><div class="art art-record" role="img" aria-label="Music artwork placeholder with a vinyl record"><div class="vinyl" aria-hidden="true"></div></div><figcaption><span>Music &amp; sound</span><span>✳</span></figcaption></figure>
-          <figure class="cutout"><span class="tape" aria-hidden="true"></span><div class="art art-koi" role="img" aria-label="Koi fish illustration placeholder"><svg aria-hidden="true" viewBox="0 0 140 140"><use href="#icon-koi"/></svg></div><figcaption><span>Illustration</span></figcaption></figure>
-          <svg class="float-icon float-sun" aria-hidden="true" viewBox="0 0 180 180"><use href="#icon-sun"/></svg>
-          <svg class="float-icon float-koi" aria-hidden="true" viewBox="0 0 140 140"><use href="#icon-koi"/></svg>
-          
-        </div>
+        <div class="hero-actions"><button type="button" class="pill pill--dark" id="enter-atelier">Take a look inside</button></div>
       </div>
     </section>
 
@@ -473,7 +471,7 @@
     <div class="wrap">
       <div class="footer-top">
         <div class="footer-intro"><strong>For the love of the craft.</strong><p>A creative circle for artists, muses, and the stories we make together.</p><a class="pill pill--sun" href="#join" style="color:var(--ink);font-size:12px">Studio Login</a></div>
-        <div><h3>Explore</h3><nav class="footer-links" aria-label="Footer navigation"><a href="#about">ABOUT</a><a href="#letters">LETTERS</a><a href="#gallery">ARCHIVE</a><a href="#roster">MEMBERS</a></nav></div>
+        <div><h3>Explore</h3><nav class="footer-links" aria-label="Footer navigation"><a href="#about">ABOUT</a><a href="#letters">LETTERS</a><a href="#roster">MEMBERS</a></nav></div>
         <div><h3>Find us</h3><div class="socials" aria-label="Social media">
           
           <a class="social" href="https://www.instagram.com/dearartelier/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @dearartelier" title="@dearartelier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
@@ -521,6 +519,17 @@
     });
     window.matchMedia('(min-width: 761px)').addEventListener('change', event => { if(event.matches) closeMenu(); });
 
+    function enterAtelier(target='concept'){
+      document.body.classList.remove('entrance-locked');
+      requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));
+    }
+    document.getElementById('enter-atelier').addEventListener('click',()=>enterAtelier());
+    document.addEventListener('click',e=>{
+      const a=e.target.closest('a[href^="#"]');if(!a)return;
+      const id=a.getAttribute('href').slice(1);
+      if(document.body.classList.contains('entrance-locked')&&['concept','roster','letters'].includes(id)){e.preventDefault();closeMenu();enterAtelier(id);}
+    });
+    if(['#concept','#roster','#letters'].includes(location.hash))document.body.classList.remove('entrance-locked');
     // Roster carousel — native horizontal scrolling + snap, with responsive arrows.
     const track = document.querySelector('#roster-track');
     const prev = document.querySelector('#prev');
