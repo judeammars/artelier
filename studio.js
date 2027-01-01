@@ -156,7 +156,7 @@ function mountLetters(client,session,dialog){
  <div role="status" id="receipt"></div></form></div>
  <div style="margin-top:52px;border-top:var(--line);padding-top:24px" class="mail-row">
  <h3>The Living Canvas</h3><div class="mail-row" id="mailActions"></div></div>
- <div role="status" id="mailStatus"></div><div class="mail-row"><label>Zoom <input id="wallZoom" type="range" min="60" max="150" value="100"></label><small>Drag letters and doodles, or drag the empty canvas to explore</small></div><div id="wallViewport"><div class="mail-grid"></div></div>
+ <div role="status" id="mailStatus"></div><div class="mail-row"><label>Zoom <input id="wallZoom" type="range" min="20" max="150" value="20"></label><small>Drag letters and doodles, or drag the empty canvas to explore</small></div><div id="wallViewport"><div class="mail-grid"></div></div>
  <div class="mail-row" id="mailPages"></div></div>`;
  const $=s=>root.querySelector(s);
  const form=$('form'), body=$('textarea'),to=$('select'),send=$('button[type="submit"]'),receipt=$('#receipt'),grid=$('.mail-grid'),status=$('#mailStatus');
@@ -178,7 +178,7 @@ function mountLetters(client,session,dialog){
  $('#drawToggle').onclick=()=>$('#drawingTools').hidden=!$('#drawingTools').hidden;
  function syncKind(){const d=form.elements.kind.value==='doodle';body.hidden=d;body.required=!d;$('#messageLabel').textContent=d?'04 / DRAW YOUR DOODLE':'04 / WRITE YOUR LETTER';$('#chars').hidden=d;$('#drawToggle').textContent=d?'Drawing tools':'Add a custom stamp (optional)';if(d)$('#drawingTools').hidden=false;if(open)send.textContent=d?'Send doodle':'Send letter';}
  form.querySelectorAll('[name=kind]').forEach(el=>el.onchange=syncKind);
- const viewport=$('#wallViewport');$('#wallZoom').oninput=()=>{grid.style.zoom=Number($('#wallZoom').value)/100};let pan=null;
+ const viewport=$('#wallViewport');const zoomControl=$('#wallZoom');const applyZoom=()=>{grid.style.zoom=Number(zoomControl.value)/100};zoomControl.oninput=applyZoom;applyZoom();let pan=null;
  viewport.onpointerdown=e=>{if(e.target.closest('article,button'))return;pan=[e.clientX,e.clientY,viewport.scrollLeft,viewport.scrollTop];viewport.setPointerCapture(e.pointerId)};
  viewport.onpointermove=e=>{if(pan){viewport.scrollLeft=pan[2]+pan[0]-e.clientX;viewport.scrollTop=pan[3]+pan[1]-e.clientY}};
  viewport.onpointerup=viewport.onpointercancel=()=>pan=null;
