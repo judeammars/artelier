@@ -111,7 +111,7 @@ function mountLetters(client,session,dialog){
  #letters .mail-grid{display:grid;grid-template-columns:repeat(3,300px);gap:40px;padding:36px;width:1050px;margin:0;transform-origin:top left;align-items:start}
  #letters .mail-grid article{padding:18px;min-height:160px;transform:rotate(var(--tilt,0deg));cursor:auto}
  #letters .mail-grid article.doodle-card{background:transparent;border:0;box-shadow:none;min-height:0;padding:8px;display:flex;flex-direction:column;align-items:center;gap:3px}
- #letters .doodle-card .doodle-signature{font-family:'Pinyon Script',cursive;font-size:24px;line-height:1.2;letter-spacing:0;text-transform:none;margin:0;overflow-wrap:anywhere;text-align:center}
+ #letters .doodle-card .doodle-signature{font:bold 11px/1.6 var(--mono);letter-spacing:.06em;text-transform:none;margin:0;overflow-wrap:anywhere;text-align:center}
  #letters .doodle-card canvas{margin:0;max-width:100%;height:auto}
  #letters .mail-grid canvas{display:block;max-width:100%;height:auto}
  #letters .mail-grid canvas.stamp{width:76px;height:57px;border:1px dashed #079CB9;margin-left:auto}
