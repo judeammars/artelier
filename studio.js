@@ -128,7 +128,7 @@ function mountLetters(client,session,dialog){
  <fieldset style="margin-top:16px"><legend class="mail-tag">FROM</legend><label><input type="radio" name="signature" value="anonymous" checked> Anonymous</label> &nbsp; <label><input type="radio" name="signature" value="named"> Use my name</label><input id="mailName" aria-label="Your name" placeholder="Your name or alias" maxlength="60" hidden disabled style="width:100%;padding:8px;border-bottom:1px solid;margin-top:8px;background:transparent"></fieldset><textarea rows="4" required maxlength="500" aria-label="Your letter" placeholder="Dear Atelier, …"></textarea>
  <div class="mail-row"><button type="button" class="pill pill--sun" id="drawToggle">Draw your stamp</button></div>
  <div id="drawingTools" hidden><canvas id="drawingPad" width="320" height="240" aria-label="Drawing pad"></canvas><div class="mail-row"><label>Ink <input type="color" value="#079CB9" id="inkColor"></label><label>Size <input type="range" min="1" max="18" value="4" id="inkSize"></label><button type="button" id="eraseInk">Eraser</button><button type="button" id="undoInk">Undo</button><button type="button" id="redoInk">Redo</button><button type="button" id="clearInk">Clear</button></div></div>
- <div class="mail-row"><small id="chars">0 / 500</small><button class="pill pill--sun" disabled>Send letter</button></div>
+ <div class="mail-row"><small id="chars">0 / 500</small><button type="submit" class="pill pill--sun" disabled>Send letter</button></div>
  <p style="font-size:13px">Letters appear publicly immediately. Be respectful and leave out private details.</p>
  <div role="status" id="receipt"></div></form></div>
  <div style="margin-top:52px;border-top:var(--line);padding-top:24px" class="mail-row">
@@ -136,7 +136,7 @@ function mountLetters(client,session,dialog){
  <div role="status" id="mailStatus"></div><div class="mail-row"><label>Zoom <input id="wallZoom" type="range" min="60" max="150" value="100"></label><small>Drag the empty canvas to explore</small></div><div id="wallViewport"><div class="mail-grid"></div></div>
  <div class="mail-row" id="mailPages"></div></div>`;
  const $=s=>root.querySelector(s);
- const form=$('form'), body=$('textarea'),to=$('select'),send=$('button'),receipt=$('#receipt'),grid=$('.mail-grid'),status=$('#mailStatus');
+ const form=$('form'), body=$('textarea'),to=$('select'),send=$('button[type="submit"]'),receipt=$('#receipt'),grid=$('.mail-grid'),status=$('#mailStatus');
  const button=(parent,title,fn,dark=false)=>{
    const b=document.createElement('button');
    b.type='button'; b.className='pill '+(dark?'pill--dark':'pill--sun');
@@ -153,7 +153,7 @@ function mountLetters(client,session,dialog){
  $('#redoInk').onclick=()=>{if(redo.length)strokes.push(redo.pop());renderInk(pad,strokes)};
  $('#clearInk').onclick=()=>{strokes=[];redo=[];renderInk(pad,strokes)};
  $('#drawToggle').onclick=()=>$('#drawingTools').hidden=!$('#drawingTools').hidden;
- function syncKind(){const d=form.elements.kind.value==='doodle';body.hidden=d;body.required=!d;$('#chars').hidden=d;$('#drawToggle').textContent=d?'Drawing tools':'Draw your stamp';if(d)$('#drawingTools').hidden=false;}
+ function syncKind(){const d=form.elements.kind.value==='doodle';body.hidden=d;body.required=!d;$('#chars').hidden=d;$('#drawToggle').textContent=d?'Drawing tools':'Draw your stamp';if(d)$('#drawingTools').hidden=false;if(open)send.textContent=d?'Send doodle':'Send letter';}
  form.querySelectorAll('[name=kind]').forEach(el=>el.onchange=syncKind);
  const viewport=$('#wallViewport');$('#wallZoom').oninput=()=>{grid.style.zoom=Number($('#wallZoom').value)/100};let pan=null;
  viewport.onpointerdown=e=>{if(e.target.closest('article,button'))return;pan=[e.clientX,e.clientY,viewport.scrollLeft,viewport.scrollTop];viewport.setPointerCapture(e.pointerId)};
@@ -178,7 +178,7 @@ function mountLetters(client,session,dialog){
    ]);
    if(seq!==version||staff===session.hidden)return;
    open=!!settings.data?.accepting;
-   send.disabled=!open||busy; send.textContent=open?'Send letter':'Postbox closed';
+   send.disabled=!open||busy; send.textContent=open?(form.elements.kind.value==='doodle'?'Send doodle':'Send letter'):'Postbox closed';
    if(settings.error||result.error||pending?.error){
      status.textContent='Could not load letters.';
      button(actions,'Retry',()=>show(mode,page));return;
