@@ -105,24 +105,35 @@ function mountLetters(client,session,dialog){
  .mail-grid p{white-space:pre-wrap;font:18px var(--display)}
  #letters h3{font:500 34px var(--display);margin:0}
  #letters button{font-size:13px;padding:9px 15px}
+ #drawingPad{width:100%;max-width:320px;height:auto;touch-action:none;border:1px dashed #079CB9;background:#fff;display:block;margin:12px auto}
+ #drawingTools button{border:1px solid #1a1a1a;border-radius:20px;background:#FBE165}
+ #wallViewport{overflow:auto;max-height:660px;min-height:300px;border:1px solid #1a1a1a;background-color:#F9F8F4;background-image:radial-gradient(#c6c1b5 1px,transparent 1px);background-size:16px 16px;cursor:grab}
+ #letters .mail-grid{display:grid;grid-template-columns:repeat(3,300px);gap:40px;padding:36px;width:1050px;margin:0;transform-origin:top left;align-items:start}
+ #letters .mail-grid article{padding:18px;min-height:160px;transform:rotate(var(--tilt,0deg));cursor:auto}
+ #letters .mail-grid article.doodle-card{background:transparent;border:0;box-shadow:none}
+ #letters .mail-grid canvas{display:block;max-width:100%;height:auto}
+ #letters .mail-grid canvas.stamp{width:76px;height:57px;border:1px dashed #079CB9;margin-left:auto}
  @media(max-width:760px){.mail-layout{grid-template-columns:1fr}}
  </style>
  <div class="wrap">
  <div class="mail-layout">
  <div><span class="mail-tag">✦ &nbsp; OPEN POST &nbsp; / &nbsp; ARTELIER</span>
- <h2 id="mailTitle">Letters to<br><em>the Atelier</em></h2>
- <p>Tell an artist what stayed with you, or leave a note for the whole atelier.</p>
- <small>SIGNED OR ANONYMOUS · 5 LETTERS PER HOUR</small></div>
+ <h2 id="mailTitle">The unfinished<br><em>canvas.</em></h2>
+ <p>An empty canvas is an invitation. Leave a little piece of yourself.</p>
+ <small>SIGNED OR ANONYMOUS · 5 CONTRIBUTIONS PER HOUR</small></div>
  <form>
+ <div class="mail-row"><label><input type="radio" name="kind" value="letter" checked> Leave a letter</label><label><input type="radio" name="kind" value="doodle"> Leave a doodle</label></div>
  <div class="mail-row"><label for="mailTo" class="mail-tag">TO</label><select id="mailTo"><option value="">ARTELIER</option></select>
  <svg width="58" height="64" style="border:1px dashed;transform:rotate(7deg)" aria-hidden="true" viewBox="0 0 180 180"><use href="#icon-sun"/></svg></div>
  <fieldset style="margin-top:16px"><legend class="mail-tag">FROM</legend><label><input type="radio" name="signature" value="anonymous" checked> Anonymous</label> &nbsp; <label><input type="radio" name="signature" value="named"> Use my name</label><input id="mailName" aria-label="Your name" placeholder="Your name or alias" maxlength="60" hidden disabled style="width:100%;padding:8px;border-bottom:1px solid;margin-top:8px;background:transparent"></fieldset><textarea rows="4" required maxlength="500" aria-label="Your letter" placeholder="Dear Atelier, …"></textarea>
+ <div class="mail-row"><button type="button" class="pill pill--sun" id="drawToggle">Draw your stamp</button></div>
+ <div id="drawingTools" hidden><canvas id="drawingPad" width="320" height="240" aria-label="Drawing pad"></canvas><div class="mail-row"><label>Ink <input type="color" value="#079CB9" id="inkColor"></label><label>Size <input type="range" min="1" max="18" value="4" id="inkSize"></label><button type="button" id="eraseInk">Eraser</button><button type="button" id="undoInk">Undo</button><button type="button" id="redoInk">Redo</button><button type="button" id="clearInk">Clear</button></div></div>
  <div class="mail-row"><small id="chars">0 / 500</small><button class="pill pill--sun" disabled>Send letter</button></div>
  <p style="font-size:13px">Letters appear publicly immediately. Be respectful and leave out private details.</p>
  <div role="status" id="receipt"></div></form></div>
  <div style="margin-top:52px;border-top:var(--line);padding-top:24px" class="mail-row">
- <h3>Letter Wall</h3><div class="mail-row" id="mailActions"></div></div>
- <div role="status" id="mailStatus"></div><div class="mail-grid"></div>
+ <h3>The Living Canvas</h3><div class="mail-row" id="mailActions"></div></div>
+ <div role="status" id="mailStatus"></div><div class="mail-row"><label>Zoom <input id="wallZoom" type="range" min="60" max="150" value="100"></label><small>Drag the empty canvas to explore</small></div><div id="wallViewport"><div class="mail-grid"></div></div>
  <div class="mail-row" id="mailPages"></div></div>`;
  const $=s=>root.querySelector(s);
  const form=$('form'), body=$('textarea'),to=$('select'),send=$('button'),receipt=$('#receipt'),grid=$('.mail-grid'),status=$('#mailStatus');
@@ -131,11 +142,28 @@ function mountLetters(client,session,dialog){
    b.type='button'; b.className='pill '+(dark?'pill--dark':'pill--sun');
    b.textContent=title; b.onclick=fn; parent.append(b);return b;
  };
+ const pad=$('#drawingPad'),ctx=pad.getContext('2d');let strokes=[],redo=[],drawing=false,eraser=false;
+ function renderInk(canvas,items){const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);for(const st of Array.isArray(items)?items.slice(0,100):[]){if(!st||!Array.isArray(st.p)||!st.p.length)continue;c.globalCompositeOperation=st.e?'destination-out':'source-over';c.strokeStyle=c.fillStyle=/^#[0-9a-f]{6}$/i.test(st.c)?st.c:'#1a1a1a';c.lineWidth=Math.max(1,Math.min(18,Number(st.w)||4));c.lineCap=c.lineJoin='round';const pts=st.p.slice(0,500).filter(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite));if(!pts.length)continue;c.beginPath();c.moveTo(...pts[0]);for(const p of pts)c.lineTo(...p);if(pts.length===1)c.lineTo(pts[0][0]+.1,pts[0][1]);c.stroke();}c.globalCompositeOperation='source-over';}
+ const point=e=>{const r=pad.getBoundingClientRect();return [Math.round((e.clientX-r.left)*320/r.width),Math.round((e.clientY-r.top)*240/r.height)]};
+ pad.onpointerdown=e=>{if(strokes.length>=100)return;drawing=true;redo=[];pad.setPointerCapture(e.pointerId);strokes.push({c:$('#inkColor').value,w:Number($('#inkSize').value),e:eraser,p:[point(e)]});renderInk(pad,strokes)};
+ pad.onpointermove=e=>{if(!drawing)return;const p=strokes.at(-1).p;if(p.length<250)p.push(point(e));renderInk(pad,strokes)};
+ pad.onpointerup=pad.onpointercancel=()=>drawing=false;
+ $('#eraseInk').onclick=()=>{eraser=!eraser;$('#eraseInk').textContent=eraser?'Pen':'Eraser'};
+ $('#undoInk').onclick=()=>{if(strokes.length)redo.push(strokes.pop());renderInk(pad,strokes)};
+ $('#redoInk').onclick=()=>{if(redo.length)strokes.push(redo.pop());renderInk(pad,strokes)};
+ $('#clearInk').onclick=()=>{strokes=[];redo=[];renderInk(pad,strokes)};
+ $('#drawToggle').onclick=()=>$('#drawingTools').hidden=!$('#drawingTools').hidden;
+ function syncKind(){const d=form.elements.kind.value==='doodle';body.hidden=d;body.required=!d;$('#chars').hidden=d;$('#drawToggle').textContent=d?'Drawing tools':'Draw your stamp';if(d)$('#drawingTools').hidden=false;}
+ form.querySelectorAll('[name=kind]').forEach(el=>el.onchange=syncKind);
+ const viewport=$('#wallViewport');$('#wallZoom').oninput=()=>{grid.style.zoom=Number($('#wallZoom').value)/100};let pan=null;
+ viewport.onpointerdown=e=>{if(e.target.closest('article,button'))return;pan=[e.clientX,e.clientY,viewport.scrollLeft,viewport.scrollTop];viewport.setPointerCapture(e.pointerId)};
+ viewport.onpointermove=e=>{if(pan){viewport.scrollLeft=pan[2]+pan[0]-e.clientX;viewport.scrollTop=pan[3]+pan[1]-e.clientY}};
+ viewport.onpointerup=viewport.onpointercancel=()=>pan=null;
  const nameInput=$('#mailName'); const syncName=()=>{const named=form.elements.signature.value==='named';nameInput.hidden=!named;nameInput.disabled=!named;nameInput.required=named;if(!named)nameInput.value='';};form.querySelectorAll('[name=signature]').forEach(el=>el.onchange=syncName);
  body.oninput=()=>{$('#chars').textContent=body.value.length+' / 500';body.setCustomValidity('')};
  let mode='approved',page=0,version=0,open=false,busy=false;
  const box=()=>client.from('artelier_postbox'), letters=()=>client.from('artelier_letters');
- const studio=button(session,'Manage letters',()=>{dialog.close();show('approved');root.scrollIntoView()});
+ const studio=button(session,'Manage letters',()=>{dialog.close();show('approved');document.body.classList.remove('entrance-locked');root.scrollIntoView()});
  session.querySelector(".studio-tools").prepend(studio);
  async function show(next=mode,n=0){
    const seq=++version,staff=!session.hidden;
@@ -145,7 +173,7 @@ function mountLetters(client,session,dialog){
    status.textContent='Loading letters…';
    const [settings,result,pending]=await Promise.all([
      box().select('accepting').single(),
-     letters().select('id,recipient,body,created_at,sender_name',{count:'exact'}).eq('status',mode).order('created_at',{ascending:false}).order('id').range(n*6,n*6+5),
+     letters().select('id,recipient,body,created_at,sender_name,kind,artwork',{count:'exact'}).eq('status',mode).order('created_at',{ascending:false}).order('id').range(n*6,n*6+5),
      staff?letters().select('id',{head:true,count:'exact'}).eq('status','pending'):null
    ]);
    if(seq!==version||staff===session.hidden)return;
@@ -157,7 +185,7 @@ function mountLetters(client,session,dialog){
    }
    const {data,count}=result;
    if(!count&&n)return show(mode);
-   status.textContent=count?'':mode==='approved'?'The first letter will appear here.':'No '+mode+' letters.';
+   status.textContent=count?count+' contributions on the canvas':mode==='approved'?'The first letter will appear here.':'No '+mode+' letters.';
    if(staff){
      studio.textContent='Manage letters';
      button(actions,open?'Pause letters':'Resume letters',()=>change(box().update({accepting:!open}).eq('singleton',true).select('accepting')));
@@ -166,7 +194,7 @@ function mountLetters(client,session,dialog){
      const card=document.createElement('article');
      card.innerHTML='<small></small><p></p><div class="mail-row"></div>';
      card.firstChild.textContent='TO '+item.recipient+' · '+new Date(item.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-     card.querySelector('p').textContent=item.body; const signature=document.createElement('small');signature.textContent='FROM '+(item.sender_name||'Anonymous');card.querySelector('p').after(signature);
+     card.querySelector('p').textContent=item.kind==='doodle'?'':item.body;card.style.setProperty('--tilt',((parseInt(item.id.slice(0,4),16)%13)-6)+'deg');if(item.artwork){const cv=document.createElement('canvas');cv.width=320;cv.height=240;if(item.kind==='letter')cv.className='stamp';else card.classList.add('doodle-card');renderInk(cv,item.artwork);card.querySelector('p').before(cv);} const signature=document.createElement('small');signature.textContent='FROM '+(item.sender_name||'Anonymous');card.querySelector('p').after(signature);
      grid.append(card);
      if(!staff)continue;
      const row=card.lastChild;
@@ -185,15 +213,15 @@ function mountLetters(client,session,dialog){
  form.onsubmit=async e=>{
    e.preventDefault();
    if(!open||busy)return;
-   if(!body.value.trim()){body.setCustomValidity('Write a message first.');body.reportValidity();return}
+   const doodle=form.elements.kind.value==='doodle';if(doodle&&!strokes.some(x=>!x.e)){receipt.textContent='Draw something first.';return;}if(JSON.stringify(strokes).length>55000){receipt.textContent='Drawing is too complex. Undo a few strokes.';return;}if(!doodle&&!body.value.trim()){body.setCustomValidity('Write a message first.');body.reportValidity();return}
    const sender=form.elements.signature.value==='named'?nameInput.value.trim():null;if(sender===''){nameInput.reportValidity();return;}
    busy=send.disabled=body.disabled=to.disabled=true;
    receipt.textContent='Sending…';
    try{
      const token=localStorage.artelierPostToken ||= crypto.randomUUID();
-     const {error}=await letters().insert({body:body.value.trim(),artist:to.value||null,token,sender_name:sender});
+     const {error}=await letters().insert({body:doodle?'Doodle':body.value.trim(),artist:to.value||null,token,sender_name:sender,kind:doodle?'doodle':'letter',artwork:strokes.length?strokes:null});
      if(error)throw error;
-     form.reset();syncName();body.oninput();receipt.textContent='Letter sent! It is now on the wall.';
+     form.reset();strokes=[];redo=[];renderInk(pad,strokes);syncKind();syncName();body.oninput();receipt.textContent='Letter sent! It is now on the wall.';
      await show('approved',0);
    }catch(err){
      receipt.textContent=({mail_limit:'Five letters sent this hour. Please try again later.',mail_closed:'The postbox is paused.',artist_unavailable:'Please choose another recipient.'})[err.message]||'Could not send. Check browser storage and connection, then retry.';
