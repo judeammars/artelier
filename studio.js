@@ -115,7 +115,28 @@ function mountLetters(client,session,dialog){
  #letters .doodle-card canvas{margin:0;max-width:100%;height:auto}
  #letters .mail-grid canvas{display:block;max-width:100%;height:auto}
  #letters .mail-grid canvas.stamp{width:76px;height:57px;border:1px dashed #079CB9;margin-left:auto}
- @media(max-width:760px){.mail-layout{grid-template-columns:1fr}}
+ #letters .mail-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 20px}
+ #letters .mail-choice label{position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:76px;padding:12px;border:1px solid #1a1a1a;border-radius:10px;cursor:pointer;background:#fff}
+ #letters .mail-choice label:has(input:checked){background:#FBE165;box-shadow:2px 2px #1a1a1a}
+ #letters .mail-choice input{position:absolute;opacity:0;width:1px;height:1px}
+ #letters .mail-choice label:focus-within{outline:2px solid #079CB9;outline-offset:3px}
+ #letters .mail-choice strong{font-size:15px}
+ #letters .mail-choice span{font-size:12px;line-height:1.4}
+ #letters .mail-field{margin:16px 0}
+ #letters .mail-field select,#letters #mailName{display:block;width:100%;min-height:44px;border:1px solid #aaa;border-radius:8px;padding:8px;background:white}
+ #letters .mail-signatures{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+ #letters .mail-signatures label{display:flex;align-items:center;gap:6px;padding:10px;border:1px solid #aaa;border-radius:8px;cursor:pointer;min-height:44px}
+ #letters input{accent-color:#079CB9}
+ #letters textarea{border:1px solid #aaa;border-radius:8px;padding:12px;background:white;min-height:120px;margin:8px 0}
+ #letters .mail-submit{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+ #letters .mail-submit button{width:100%;min-height:46px;background:#FBE165}
+ #letters #drawingTools{padding:12px;background:#e3f6f9;border:1px solid #b4d9df;border-radius:10px;margin-top:10px}
+ #letters #drawingTools .mail-row{justify-content:flex-start;gap:8px}
+ #letters #drawingTools button,#letters #drawToggle{min-height:44px}
+ #letters #drawingTools label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ #letters #receipt:not(:empty){padding:10px;background:#e3f6f9;border-radius:6px;margin-top:10px}
+ @media(max-width:760px){.mail-layout{grid-template-columns:1fr}#letters form{padding:16px;min-width:0}#letters .mail-choice label{padding:10px}#letters #drawingTools{padding:8px}#letters #drawingTools input[type=range]{max-width:110px}}
+
  </style>
  <div class="wrap">
  <div class="mail-layout">
@@ -124,14 +145,14 @@ function mountLetters(client,session,dialog){
  <p>An empty canvas is an invitation. Leave a little piece of yourself.</p>
  <small>SIGNED OR ANONYMOUS · 5 CONTRIBUTIONS PER HOUR</small></div>
  <form>
- <div class="mail-row"><label><input type="radio" name="kind" value="letter" checked> Leave a letter</label><label><input type="radio" name="kind" value="doodle"> Leave a doodle</label></div>
- <div class="mail-row"><label for="mailTo" class="mail-tag">TO</label><select id="mailTo"><option value="">ARTELIER</option></select>
- <svg width="58" height="64" style="border:1px dashed;transform:rotate(7deg)" aria-hidden="true" viewBox="0 0 180 180"><use href="#icon-sun"/></svg></div>
- <fieldset style="margin-top:16px"><legend class="mail-tag">FROM</legend><label><input type="radio" name="signature" value="anonymous" checked> Anonymous</label> &nbsp; <label><input type="radio" name="signature" value="named"> Use my name</label><input id="mailName" aria-label="Your name" placeholder="Your name or alias" maxlength="60" hidden disabled style="width:100%;padding:8px;border-bottom:1px solid;margin-top:8px;background:transparent"></fieldset><textarea rows="4" required maxlength="500" aria-label="Your letter" placeholder="Dear Atelier, …"></textarea>
- <div class="mail-row"><button type="button" class="pill pill--sun" id="drawToggle">Draw your stamp</button></div>
+ <div class="mail-tag">01 / CHOOSE WHAT TO LEAVE</div><div class="mail-choice"><label><input type="radio" name="kind" value="letter" checked><strong>Leave a letter</strong><span>Write a little note</span></label><label><input type="radio" name="kind" value="doodle"><strong>Leave a doodle</strong><span>Draw something freely</span></label></div>
+ <div class="mail-field"><label for="mailTo" class="mail-tag">02 / TO · CHOOSE A RECIPIENT</label><select id="mailTo"><option value="">ARTELIER</option></select>
+ </div>
+ <fieldset style="margin-top:16px"><legend class="mail-tag">03 / FROM · YOUR SIGNATURE</legend><div class="mail-signatures"><label><input type="radio" name="signature" value="anonymous" checked> Anonymous</label> &nbsp; <label><input type="radio" name="signature" value="named"> Use my name</label></div><input id="mailName" aria-label="Your name" placeholder="Your name or alias" maxlength="60" hidden disabled style="width:100%;padding:8px;border-bottom:1px solid;margin-top:8px;background:transparent"></fieldset><label id="messageLabel" class="mail-tag" for="mailBody">04 / WRITE YOUR LETTER</label><textarea id="mailBody" rows="4" required maxlength="500" aria-label="Your letter" placeholder="Dear Atelier, …"></textarea>
+ <div class="mail-row"><button type="button" class="pill pill--sun" id="drawToggle">Add a custom stamp (optional)</button></div>
  <div id="drawingTools" hidden><canvas id="drawingPad" width="320" height="240" aria-label="Drawing pad"></canvas><div class="mail-row"><label>Ink <input type="color" value="#079CB9" id="inkColor"></label><label>Size <input type="range" min="1" max="18" value="4" id="inkSize"></label><button type="button" id="eraseInk">Eraser</button><button type="button" id="undoInk">Undo</button><button type="button" id="redoInk">Redo</button><button type="button" id="clearInk">Clear</button></div></div>
- <div class="mail-row"><small id="chars">0 / 500</small><button type="submit" class="pill pill--sun" disabled>Send letter</button></div>
- <p style="font-size:13px">Letters appear publicly immediately. Be respectful and leave out private details.</p>
+ <div class="mail-submit"><small id="chars">0 / 500</small><button type="submit" class="pill pill--sun" disabled>Send letter</button></div>
+ <p style="font-size:13px">Your contribution appears on the canvas immediately. Please be respectful.</p>
  <div role="status" id="receipt"></div></form></div>
  <div style="margin-top:52px;border-top:var(--line);padding-top:24px" class="mail-row">
  <h3>The Living Canvas</h3><div class="mail-row" id="mailActions"></div></div>
@@ -155,7 +176,7 @@ function mountLetters(client,session,dialog){
  $('#redoInk').onclick=()=>{if(redo.length)strokes.push(redo.pop());renderInk(pad,strokes)};
  $('#clearInk').onclick=()=>{strokes=[];redo=[];renderInk(pad,strokes)};
  $('#drawToggle').onclick=()=>$('#drawingTools').hidden=!$('#drawingTools').hidden;
- function syncKind(){const d=form.elements.kind.value==='doodle';body.hidden=d;body.required=!d;$('#chars').hidden=d;$('#drawToggle').textContent=d?'Drawing tools':'Draw your stamp';if(d)$('#drawingTools').hidden=false;if(open)send.textContent=d?'Send doodle':'Send letter';}
+ function syncKind(){const d=form.elements.kind.value==='doodle';body.hidden=d;body.required=!d;$('#messageLabel').textContent=d?'04 / DRAW YOUR DOODLE':'04 / WRITE YOUR LETTER';$('#chars').hidden=d;$('#drawToggle').textContent=d?'Drawing tools':'Add a custom stamp (optional)';if(d)$('#drawingTools').hidden=false;if(open)send.textContent=d?'Send doodle':'Send letter';}
  form.querySelectorAll('[name=kind]').forEach(el=>el.onchange=syncKind);
  const viewport=$('#wallViewport');$('#wallZoom').oninput=()=>{grid.style.zoom=Number($('#wallZoom').value)/100};let pan=null;
  viewport.onpointerdown=e=>{if(e.target.closest('article,button'))return;pan=[e.clientX,e.clientY,viewport.scrollLeft,viewport.scrollTop];viewport.setPointerCapture(e.pointerId)};
