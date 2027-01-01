@@ -135,7 +135,7 @@ function mountLetters(client,session,dialog){
  <div role="status" id="receipt"></div></form></div>
  <div style="margin-top:52px;border-top:var(--line);padding-top:24px" class="mail-row">
  <h3>The Living Canvas</h3><div class="mail-row" id="mailActions"></div></div>
- <div role="status" id="mailStatus"></div><div class="mail-row"><label>Zoom <input id="wallZoom" type="range" min="60" max="150" value="100"></label><small>Drag the empty canvas to explore</small></div><div id="wallViewport"><div class="mail-grid"></div></div>
+ <div role="status" id="mailStatus"></div><div class="mail-row"><label>Zoom <input id="wallZoom" type="range" min="60" max="150" value="100"></label><small>Drag letters and doodles, or drag the empty canvas to explore</small></div><div id="wallViewport"><div class="mail-grid"></div></div>
  <div class="mail-row" id="mailPages"></div></div>`;
  const $=s=>root.querySelector(s);
  const form=$('form'), body=$('textarea'),to=$('select'),send=$('button[type="submit"]'),receipt=$('#receipt'),grid=$('.mail-grid'),status=$('#mailStatus');
@@ -161,6 +161,17 @@ function mountLetters(client,session,dialog){
  viewport.onpointerdown=e=>{if(e.target.closest('article,button'))return;pan=[e.clientX,e.clientY,viewport.scrollLeft,viewport.scrollTop];viewport.setPointerCapture(e.pointerId)};
  viewport.onpointermove=e=>{if(pan){viewport.scrollLeft=pan[2]+pan[0]-e.clientX;viewport.scrollTop=pan[3]+pan[1]-e.clientY}};
  viewport.onpointerup=viewport.onpointercancel=()=>pan=null;
+ const positions=new Map();try{for(const [id,p] of Object.entries(JSON.parse(localStorage.getItem('artelier-canvas-positions')||'{}')))if(Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))positions.set(id,p)}catch{}
+ let topLayer=1;
+ function makeDraggable(card,id){
+   let pos=positions.get(id)||[0,0],drag=null;
+   const paint=()=>{card.style.translate=pos[0]+'px '+pos[1]+'px'};
+   paint();card.style.position='relative';card.style.cursor='grab';card.style.touchAction='none';
+   card.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button,input,a'))return;e.preventDefault();e.stopPropagation();drag={id:e.pointerId,x:e.clientX,y:e.clientY,base:[...pos]};card.setPointerCapture(e.pointerId);card.style.zIndex=String(++topLayer);card.style.cursor='grabbing';card.style.userSelect='none'});
+   card.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const z=Number($('#wallZoom').value)/100;const g=grid.getBoundingClientRect(),c=card.getBoundingClientRect();const dx=(e.clientX-drag.x)/z+drag.base[0],dy=(e.clientY-drag.y)/z+drag.base[1];pos=[Math.max(pos[0]+(g.left-c.left)/z,Math.min(pos[0]+(g.right-c.right)/z,dx)),Math.max(pos[1]+(g.top-c.top)/z,Math.min(pos[1]+(g.bottom-c.bottom)/z,dy))];paint()});
+   const finish=e=>{if(!drag||drag.id!==e.pointerId)return;drag=null;card.style.cursor='grab';card.style.userSelect='';positions.set(id,pos);try{localStorage.setItem('artelier-canvas-positions',JSON.stringify(Object.fromEntries(positions)))}catch{}};
+   card.addEventListener('pointerup',finish);card.addEventListener('pointercancel',finish);card.addEventListener('lostpointercapture',finish);
+ }
  const nameInput=$('#mailName'); const syncName=()=>{const named=form.elements.signature.value==='named';nameInput.hidden=!named;nameInput.disabled=!named;nameInput.required=named;if(!named)nameInput.value='';};form.querySelectorAll('[name=signature]').forEach(el=>el.onchange=syncName);
  body.oninput=()=>{$('#chars').textContent=body.value.length+' / 500';body.setCustomValidity('')};
  let mode='approved',page=0,version=0,open=false,busy=false;
@@ -197,7 +208,7 @@ function mountLetters(client,session,dialog){
      card.innerHTML='<small></small><p></p><div class="mail-row"></div>';
      card.firstChild.textContent='TO '+item.recipient+' · '+new Date(item.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
      card.querySelector('p').textContent=item.kind==='doodle'?'':item.body;card.style.setProperty('--tilt',((parseInt(item.id.slice(0,4),16)%13)-6)+'deg');if(item.artwork){const cv=document.createElement('canvas');cv.width=320;cv.height=240;if(item.kind==='letter')cv.className='stamp';else card.classList.add('doodle-card');renderInk(cv,item.artwork);card.querySelector('p').before(cv);} const signature=document.createElement('small');signature.textContent='FROM '+(item.sender_name||'Anonymous');card.querySelector('p').after(signature);if(item.kind==='doodle'){card.firstChild.remove();card.querySelector('p').remove();signature.className='doodle-signature';signature.textContent='- '+(item.sender_name||'Anonymous');const cv=card.querySelector('canvas');if(cv){const pixels=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let l=cv.width,t=cv.height,r=-1,b=-1;for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++)if(pixels[(y*cv.width+x)*4+3]>0){l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y)}if(r>=l){const cropped=document.createElement('canvas');cropped.width=r-l+9;cropped.height=b-t+9;cropped.getContext('2d').drawImage(cv,l,t,r-l+1,b-t+1,4,4,r-l+1,b-t+1);cv.replaceWith(cropped);}}if(!staff)card.lastChild.remove();}
-     grid.append(card);
+     grid.append(card);makeDraggable(card,item.id);
      if(!staff)continue;
      const row=card.lastChild;
      button(row,'Delete',()=>{if(confirm('Delete this letter permanently?'))change(letters().delete().eq('id',item.id).select('id'))},true);
