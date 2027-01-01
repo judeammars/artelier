@@ -110,7 +110,9 @@ function mountLetters(client,session,dialog){
  #wallViewport{overflow:auto;max-height:660px;min-height:300px;border:1px solid #1a1a1a;background-color:#F9F8F4;background-image:radial-gradient(#c6c1b5 1px,transparent 1px);background-size:16px 16px;cursor:grab}
  #letters .mail-grid{display:grid;grid-template-columns:repeat(3,300px);gap:40px;padding:36px;width:1050px;margin:0;transform-origin:top left;align-items:start}
  #letters .mail-grid article{padding:18px;min-height:160px;transform:rotate(var(--tilt,0deg));cursor:auto}
- #letters .mail-grid article.doodle-card{background:transparent;border:0;box-shadow:none}
+ #letters .mail-grid article.doodle-card{background:transparent;border:0;box-shadow:none;min-height:0;padding:8px;display:flex;flex-direction:column;align-items:center;gap:3px}
+ #letters .doodle-card .doodle-signature{font-family:'Pinyon Script',cursive;font-size:24px;line-height:1.2;letter-spacing:0;text-transform:none;margin:0;overflow-wrap:anywhere;text-align:center}
+ #letters .doodle-card canvas{margin:0;max-width:100%;height:auto}
  #letters .mail-grid canvas{display:block;max-width:100%;height:auto}
  #letters .mail-grid canvas.stamp{width:76px;height:57px;border:1px dashed #079CB9;margin-left:auto}
  @media(max-width:760px){.mail-layout{grid-template-columns:1fr}}
@@ -194,7 +196,7 @@ function mountLetters(client,session,dialog){
      const card=document.createElement('article');
      card.innerHTML='<small></small><p></p><div class="mail-row"></div>';
      card.firstChild.textContent='TO '+item.recipient+' · '+new Date(item.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-     card.querySelector('p').textContent=item.kind==='doodle'?'':item.body;card.style.setProperty('--tilt',((parseInt(item.id.slice(0,4),16)%13)-6)+'deg');if(item.artwork){const cv=document.createElement('canvas');cv.width=320;cv.height=240;if(item.kind==='letter')cv.className='stamp';else card.classList.add('doodle-card');renderInk(cv,item.artwork);card.querySelector('p').before(cv);} const signature=document.createElement('small');signature.textContent='FROM '+(item.sender_name||'Anonymous');card.querySelector('p').after(signature);
+     card.querySelector('p').textContent=item.kind==='doodle'?'':item.body;card.style.setProperty('--tilt',((parseInt(item.id.slice(0,4),16)%13)-6)+'deg');if(item.artwork){const cv=document.createElement('canvas');cv.width=320;cv.height=240;if(item.kind==='letter')cv.className='stamp';else card.classList.add('doodle-card');renderInk(cv,item.artwork);card.querySelector('p').before(cv);} const signature=document.createElement('small');signature.textContent='FROM '+(item.sender_name||'Anonymous');card.querySelector('p').after(signature);if(item.kind==='doodle'){card.firstChild.remove();card.querySelector('p').remove();signature.className='doodle-signature';signature.textContent='- '+(item.sender_name||'Anonymous');const cv=card.querySelector('canvas');if(cv){const pixels=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let l=cv.width,t=cv.height,r=-1,b=-1;for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++)if(pixels[(y*cv.width+x)*4+3]>0){l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y)}if(r>=l){const cropped=document.createElement('canvas');cropped.width=r-l+9;cropped.height=b-t+9;cropped.getContext('2d').drawImage(cv,l,t,r-l+1,b-t+1,4,4,r-l+1,b-t+1);cv.replaceWith(cropped);}}if(!staff)card.lastChild.remove();}
      grid.append(card);
      if(!staff)continue;
      const row=card.lastChild;
